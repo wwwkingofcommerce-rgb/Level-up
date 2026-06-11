@@ -372,4 +372,71 @@
                 if (!systemData.questClearedToday) {
                     if (q.unit === ' mins') {
                         actionButtons = `
-                            <button onclick="adjustQuestProgress(${index}, -5)" class="px-2 py-0.5 bg-gray-900 border border-gray-800 hover:border-cyan-700 rounded text-xs t
+                            <button onclick="adjustQuestProgress(${index}, -5)" class="px-2 py-0.5 bg-gray-900 border border-gray-800 hover:border-cyan-700 rounded text-xs text-gray-400 hover:text-white cursor-pointer">-5</button>
+                            <button onclick="adjustQuestProgress(${index}, 10)" class="px-2 py-0.5 bg-cyan-950/50 border border-cyan-900/60 hover:border-cyan-500 rounded text-xs text-cyan-400 cursor-pointer">+10</button>
+                            <button onclick="adjustQuestProgress(${index}, 30)" class="px-2 py-0.5 bg-cyan-900 border border-cyan-400 hover:bg-cyan-700 rounded text-xs text-white cursor-pointer">+30</button>
+                        `;
+                    } else if (q.unit === ' km') {
+                        actionButtons = `
+                            <button onclick="adjustQuestProgress(${index}, -1)" class="px-2 py-0.5 bg-gray-900 border border-gray-800 hover:border-cyan-700 rounded text-xs text-gray-400 hover:text-white cursor-pointer">-1</button>
+                            <button onclick="adjustQuestProgress(${index}, 1)" class="px-2 py-0.5 bg-cyan-900 border border-cyan-400 hover:bg-cyan-700 rounded text-xs text-white cursor-pointer">+1</button>
+                        `;
+                    } else {
+                        actionButtons = `
+                            <button onclick="adjustQuestProgress(${index}, -1)" class="px-2 py-0.5 bg-gray-900 border border-gray-800 hover:border-cyan-700 rounded text-xs text-gray-400 hover:text-white cursor-pointer">-1</button>
+                            <button onclick="adjustQuestProgress(${index}, 1)" class="px-2 py-0.5 bg-cyan-950/50 border border-cyan-900/60 hover:border-cyan-500 rounded text-xs text-cyan-400 cursor-pointer">+1</button>
+                            <button onclick="adjustQuestProgress(${index}, 5)" class="px-2 py-0.5 bg-cyan-900 border border-cyan-400 hover:bg-cyan-700 rounded text-xs text-white cursor-pointer">+5</button>
+                        `;
+                    }
+                }
+
+                questsContainer.innerHTML += `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 border ${isFinished ? 'border-cyan-500/40 bg-cyan-950/10' : 'border-cyan-950 bg-black/20'} rounded gap-2 transition-all">
+                        <div class="flex items-center gap-3">
+                            <div class="w-4 h-4 border ${isFinished ? 'bg-cyan-400 border-cyan-400 shadow-[0_0_8px_#00d8ff]' : 'border-cyan-700'} rounded flex items-center justify-center">
+                                ${isFinished ? '<span class="text-[10px] text-black font-extrabold">✓</span>' : ''}
+                            </div>
+                            <span class="text-sm font-medium ${isFinished ? 'text-cyan-400 line-through opacity-70' : 'text-gray-200'}">${q.name}</span>
+                        </div>
+                        <div class="flex items-center gap-2 self-end sm:self-auto">
+                            <span class="text-xs font-mono bg-cyan-950/40 px-2 py-1 rounded text-cyan-300 border border-cyan-900/50">${q.current} / ${target}${q.unit}</span>
+                            ${actionButtons}
+                        </div>
+                    </div>`;
+            });
+            checkQuestStatus();
+
+            const customTasksContainer = document.getElementById('custom-tasks-container');
+            customTasksContainer.innerHTML = '';
+            
+            if (systemData.customTasks.length === 0) {
+                customTasksContainer.innerHTML = `<p class="text-xs text-gray-500 italic text-center py-2">No pending sub-quests.</p>`;
+            }
+
+            systemData.customTasks.forEach((task, index) => {
+                customTasksContainer.innerHTML += `
+                    <div class="flex items-center justify-between p-3 border ${task.completed ? 'border-violet-500/40 bg-violet-900/10' : 'border-violet-900/40 bg-black/30'} rounded transition-all">
+                        <div class="flex items-center gap-3">
+                            <button onclick="completeCustomTask(${index})" class="w-4 h-4 border ${task.completed ? 'bg-violet-400 border-violet-400' : 'border-violet-600 hover:border-violet-400'} rounded flex items-center justify-center cursor-pointer transition-colors">
+                                ${task.completed ? '<span class="text-[10px] text-black font-extrabold">✓</span>' : ''}
+                            </button>
+                            <span class="text-sm ${task.completed ? 'text-violet-400 line-through opacity-60' : 'text-gray-200'}">${task.name}</span>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            ${!task.completed ? `<span class="text-[10px] text-violet-300 font-mono bg-violet-900/30 px-1.5 py-0.5 rounded border border-violet-800/50">+${task.expReward} XP</span>` : ''}
+                            <button onclick="deleteCustomTask(${index})" class="text-gray-600 hover:text-red-400 text-sm font-bold cursor-pointer transition-colors" title="Delete Task">×</button>
+                        </div>
+                    </div>`;
+            });
+        }
+
+        renderSystem();
+
+        if (penaltyTriggered) {
+            setTimeout(() => {
+                triggerSystemToast("You failed to complete the Daily Quest. Penalty applied: -50 EXP, -50 Gold.", 'penalty');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
